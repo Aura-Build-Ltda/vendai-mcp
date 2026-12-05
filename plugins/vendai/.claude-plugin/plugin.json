@@ -1,19 +1,37 @@
 {
-  "name": "vendai",
+  "author": {
+    "name": "Aura Build Ltda",
+    "url": "https://github.com/Aura-Build-Ltda"
+  },
+  "description": "Sua loja Vend.AI por aqui. Pergunte quanto vendeu hoje. Veja o que está acabando. Decida com IA.",
   "displayName": "Vend.AI",
-  "version": "0.2.1",
-  "description": "Use a sua loja Vend.AI dentro do Claude Code: consulte vendas, estoque e finanças, monte pedidos de compra e confira entregas, sob as suas permissões.",
-  "author": { "name": "Aura Build Ltda", "url": "https://github.com/Aura-Build-Ltda" },
   "homepage": "https://github.com/Aura-Build-Ltda/vendai-mcp",
-  "repository": "https://github.com/Aura-Build-Ltda/vendai-mcp",
+  "keywords": [
+    "vendai",
+    "mcp",
+    "loja",
+    "estoque",
+    "vendas",
+    "varejo"
+  ],
   "license": "MIT",
-  "keywords": ["vendai", "mcp", "loja", "estoque", "vendas", "varejo"],
+  "metadata": {
+    "plg2-01": "[PENDENTE #629] D2 RESOLVIDA (Yuri, 2026-12-04): o default de server_url é https://mcp.vendai.me (sem /mcp), direto, sem passar pela rota legada como default. A origem só funciona após DNS/publicação (vend-ai #629). A rota legada https://app.vendai.me/mcp é preservada como servidor secundário (vendai-legado no mcp.json), para uso manual/local. Não é o default."
+  },
+  "name": "vendai",
+  "repository": "https://github.com/Aura-Build-Ltda/vendai-mcp",
   "userConfig": {
     "server_url": {
-      "type": "string",
+      "default": "https://mcp.vendai.me",
+      "description": "Copie em Configurações → Conectar sua IA, no painel da Vend.AI.",
       "title": "Endereço do servidor Vend.AI",
-      "description": "Copie em Configurações, Conectar sua IA, no painel da Vend.AI (termina em /mcp).",
-      "default": "https://dashboard.homolog.vendai.aurabuild.tech/mcp"
+      "type": "string"
     }
-  }
+  },
+  "version": "0.2.1",
+  "icon": "./assets/icon-maskable-512.png",
+  "documentationUrl": "https://github.com/Aura-Build-Ltda/vendai-mcp",
+  "supportUrl": "https://vendai.me/contato",
+  "privacyPolicyUrl": "https://vendai.me/privacidade",
+  "termsOfServiceUrl": "https://vendai.me/termos/"
 }

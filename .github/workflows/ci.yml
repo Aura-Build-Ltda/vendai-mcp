@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate manifests and plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JSON syntax of all manifests
+        run: |
+          for f in \
+            plugins/vendai/plugin.json \
+            plugins/vendai/.claude-plugin/plugin.json \
+            plugins/vendai/mcp.json \
+            plugins/vendai/.mcp.json \
+            .claude-plugin/marketplace.json \
+            .agents/plugins/marketplace.json; do
+            echo "Checking $f"
+            python3 -m json.tool "$f" > /dev/null
+          done
+
+      - name: Validate plugin.json against the Agent Plugins schema
+        run: |
+          pip install --quiet jsonschema
+          curl -fsSL -o /tmp/plugin.schema.json \
+            https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
+          python3 - <<'PY'
+          import json
+          from jsonschema import validate
+          with open("/tmp/plugin.schema.json") as f:
+              schema = json.load(f)
+          with open("plugins/vendai/plugin.json") as f:
+              plugin = json.load(f)
+          validate(instance=plugin, schema=schema)
+          print("plugin.json is valid against the Agent Plugins 1.0.0 schema")
+          PY
+
+      - name: Check mcp.json OAuth declaration (no strict schema)
+        # mcp.json intentionally keeps extensions.com.openai, which the
+        # published strict schema rejects (additionalProperties: false).
+        # The OpenAI docs require this block to declare OAuth/DCR login,
+        # so we only check the JSON is valid and the auth block exists.
+        run: |
+          python3 - <<'PY'
+          import json
+          with open("plugins/vendai/mcp.json") as f:
+              mcp = json.load(f)
+          for name, server in mcp["mcpServers"].items():
+              auth = server["extensions"]["com.openai"]["auth"]
+              assert auth["type"] == "oauth", f"{name}: auth type is not oauth"
+              assert auth["client"]["mode"] == "dcr", f"{name}: client mode is not dcr"
+              print(f"{name}: OAuth/DCR declared, url={server['url']}")
+          PY
+
+      - name: Run claude plugin validate
+        run: |
+          npx -y @anthropic-ai/claude-code plugin validate .claude-plugin/marketplace.json
+          npx -y @anthropic-ai/claude-code plugin validate plugins/vendai/.claude-plugin/plugin.json
+          npx -y @anthropic-ai/claude-code plugin validate plugins/vendai
+
+      - name: Ensure no manifest references homologation
+        run: |
+          if grep -ri "homolog" \
+            plugins/vendai/plugin.json \
+            plugins/vendai/.claude-plugin/plugin.json \
+            plugins/vendai/mcp.json \
+            plugins/vendai/.mcp.json \
+            .claude-plugin/marketplace.json \
+            .agents/plugins/marketplace.json; then
+            echo "ERROR: manifest references homologation" >&2
+            exit 1
+          fi
+          echo "No homologation references in manifests"

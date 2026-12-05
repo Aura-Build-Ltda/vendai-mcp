@@ -1,12 +1,14 @@
 {
+  "description": "O marketplace oficial Vend.AI. Sua loja por aqui. Venda mais. Atenda melhor. Decida com IA.",
   "name": "vendai",
-  "description": "Vend.AI: use a sua loja dentro do Claude Code (vendas, estoque, compras e financeiro).",
-  "owner": { "name": "Aura Build Ltda" },
+  "owner": {
+    "name": "Aura Build Ltda"
+  },
   "plugins": [
     {
+      "description": "Sua loja Vend.AI por aqui. Pergunte quanto vendeu hoje. Veja o que está acabando. Decida com IA.",
       "name": "vendai",
-      "source": "./plugins/vendai",
-      "description": "Conecta o Claude Code à sua loja Vend.AI por login (OAuth) e traz atalhos prontos."
+      "source": "./plugins/vendai"
     }
   ]
 }
