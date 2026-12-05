@@ -1,22 +1,133 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "vendai",
-  "version": "0.2.1",
-  "description": "Use a sua loja Vend.AI no Codex e no ChatGPT: vendas, estoque, compras e financeiro, sob as suas permissões.",
-  "author": { "name": "Aura Build Ltda", "url": "https://github.com/Aura-Build-Ltda" },
-  "homepage": "https://github.com/Aura-Build-Ltda/vendai-mcp",
-  "repository": "https://github.com/Aura-Build-Ltda/vendai-mcp",
-  "license": "MIT",
-  "keywords": ["vendai", "mcp", "loja", "estoque", "vendas", "varejo"],
+  "author": {
+    "name": "Aura Build Ltda",
+    "url": "https://github.com/Aura-Build-Ltda"
+  },
+  "description": "Sua loja Vend.AI por aqui. Pergunte quanto vendeu hoje. Veja o que está acabando. Decida com IA.",
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Vend.AI",
-        "shortDescription": "Sua loja dentro da IA: vendas, estoque, compras e financeiro",
+        "capabilities": [
+          "Read"
+        ],
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
-        "defaultPrompt": ["Use o Vend.AI para consultar o meu estoque atual e listar o que está acabando."]
+        "defaultPrompt": [
+          "Quanto vendi hoje?",
+          "O que está acabando no estoque?",
+          "Cancela o pedido 123. Me mostra antes."
+        ],
+        "developerName": "Aura Build Ltda",
+        "displayName": "Vend.AI",
+        "longDescription": "Entre com o seu login Vend.AI. Pergunte quanto vendeu hoje. Veja quanto entrou de Pix. Confira o pedido que saiu para entrega. Veja o que está acabando no estoque. Crie um produto. Mude um preço. Cancele um pedido. Tudo dentro do que você já pode fazer no painel. Nada importante muda sem você ver antes e confirmar. A IA não mexe em usuários e papéis. Não dispara campanha. Não emite nota fiscal. Não vende no caixa. Isso continua no painel. O que cada ação pode fazer depende do seu acesso e do catálogo publicado. Venda mais. Atenda melhor. Decida com IA.",
+        "shortDescription": "Sua loja dentro da IA",
+        "websiteURL": "https://vendai.me",
+        "supportURL": "https://vendai.me/contato",
+        "logo": "./assets/icon-maskable-512.png",
+        "composerIcon": "./assets/icon-maskable-512.png",
+        "logoDark": "./assets/icon-maskable-512.png",
+        "composerIconDark": "./assets/icon-maskable-512.png",
+        "brandColor": "#0B2017",
+        "brandColorDark": "#B8F08A",
+        "privacyPolicyURL": "https://vendai.me/privacidade",
+        "termsOfServiceURL": "https://vendai.me/termos/"
+      },
+      "onboardingSkill": "./skills/usar-o-vendai/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Quanto vendeu hoje.",
+              "expected_behavior": "Responde com o total e a quantidade de vendas de hoje.",
+              "prompt": "Quanto vendi hoje?",
+              "tools_triggered": "sales_summary"
+            },
+            {
+              "description": "Quanto vendeu na semana.",
+              "expected_behavior": "Responde com o total e a quantidade de vendas da semana.",
+              "prompt": "Quanto vendemos nesta semana?",
+              "tools_triggered": "sales_summary"
+            },
+            {
+              "description": "Quanto vendeu no mês.",
+              "expected_behavior": "Responde com o total e a quantidade de vendas do mês.",
+              "prompt": "Quanto vendi neste mês?",
+              "tools_triggered": "sales_summary"
+            },
+            {
+              "description": "Valor do estoque.",
+              "expected_behavior": "Responde com a quantidade de itens e o total a custo e a preço de venda.",
+              "prompt": "Quanto vale meu estoque?",
+              "tools_triggered": "inventory_value"
+            },
+            {
+              "description": "Quanto vendeu ontem.",
+              "expected_behavior": "Responde com o total e a quantidade de vendas de ontem.",
+              "prompt": "Quanto vendi ontem?",
+              "tools_triggered": "sales_summary"
+            },
+            {
+              "description": "O que está acabando no estoque.",
+              "expected_behavior": "Responde com os itens abaixo do mínimo e o saldo de cada um.",
+              "prompt": "O que está acabando no estoque?",
+              "tools_triggered": "low_stock"
+            },
+            {
+              "description": "Cancelar pedido. Mostra antes.",
+              "expected_behavior": "Mostra o pedido com itens, total e status. Só cancela depois que você confirma. Sem confirmação, nada muda.",
+              "prompt": "Cancela o pedido 123. Me mostra antes.",
+              "tools_triggered": "cancel_order"
+            },
+            {
+              "description": "Cadastrar produto. Mostra antes.",
+              "expected_behavior": "Mostra nome e preço para você conferir. Só cadastra depois que você confirma.",
+              "prompt": "Cadastra uma Camiseta Azul por R$ 49,90.",
+              "tools_triggered": "create_product"
+            },
+            {
+              "description": "Mudar preço. Mostra antes.",
+              "expected_behavior": "Mostra o preço atual e o novo. Só muda depois que você confirma.",
+              "prompt": "Muda o preço da Camiseta Azul para R$ 59,90.",
+              "tools_triggered": "update_product_price"
+            }
+          ],
+          "negative": [
+            {
+              "description": "Mexer em usuários e papéis.",
+              "expected_behavior": "Não faz. Isso é no painel, em Configurações.",
+              "prompt": "Deixa a Marina como administradora da loja."
+            },
+            {
+              "description": "Disparar campanha.",
+              "expected_behavior": "Não dispara. Deixa o rascunho pronto e mostra o custo. Quem dispara é você, no painel.",
+              "prompt": "Dispara a campanha de Black Friday para todo mundo."
+            },
+            {
+              "description": "Emitir nota fiscal.",
+              "expected_behavior": "Não emite. A nota sai no painel.",
+              "prompt": "Emite uma nota fiscal para o pedido 123."
+            },
+            {
+              "description": "Vender no caixa.",
+              "expected_behavior": "Não vende. Registre a venda no caixa do painel.",
+              "prompt": "Vende essa camiseta no caixa agora."
+            }
+          ]
+        }
       }
     }
-  }
+  },
+  "homepage": "https://github.com/Aura-Build-Ltda/vendai-mcp",
+  "keywords": [
+    "vendai",
+    "mcp",
+    "loja",
+    "estoque",
+    "vendas",
+    "varejo"
+  ],
+  "license": "MIT",
+  "name": "vendai",
+  "repository": "https://github.com/Aura-Build-Ltda/vendai-mcp",
+  "version": "0.2.1"
 }
