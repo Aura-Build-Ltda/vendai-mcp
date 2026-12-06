@@ -58,7 +58,7 @@ nome de cliente e observação de pedido):
 - **OAuth 2.1 com PKCE**, token de acesso de 1 hora e renovação com rotação.
 - **Trilha de tudo o que a IA fez**, visível no painel, e revogação da conexão num clique.
 - A IA conectada **não** dispara campanhas, não emite nota fiscal, não vende no caixa e não
-  administra usuários, papéis ou assinatura.
+  administra usuários e papéis.
 
 Encontrou uma falha de segurança? Veja [SECURITY.md](SECURITY.md).
 
