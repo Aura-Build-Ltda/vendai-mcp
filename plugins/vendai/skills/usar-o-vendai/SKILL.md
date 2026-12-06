@@ -16,6 +16,7 @@ Você está conectado à loja do lojista pelo servidor MCP `vendai`, com as perm
 | Clientes e fidelidade | `clientes-e-fidelidade` |
 | Fornecedores e pedidos de compra | `compras-e-fornecedores` |
 | Contas a pagar e a receber | `financeiro`, `contas-vencidas` |
+| Assinatura e cobrança | `gerenciar-assinatura` |
 | Entregas e entregadores | `entregas` |
 | Caixa e notas fiscais (consulta) | `caixa-e-fiscal` |
 | Campanhas e cupons | `campanhas-e-cupons` |
@@ -26,7 +27,7 @@ Você está conectado à loja do lojista pelo servidor MCP `vendai`, com as perm
 ## O que a IA NÃO faz por aqui
 
 Disparar campanha, emitir ou cancelar nota fiscal, vender no caixa (PDV) e administrar usuários,
-papéis, chaves ou assinatura. Isso continua só no painel.
+papéis ou chaves. Isso continua só no painel.
 
 ## Acesso da conexão
 
