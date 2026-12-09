@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from build_preview import ROOT, build, package_files
+from build_preview import ROOT, SOURCE, build, package_files
 
 
 class PreviewTests(unittest.TestCase):
@@ -52,6 +52,49 @@ class PreviewTests(unittest.TestCase):
         path = self.root / "public/skills/usar-o-vendai/SKILL.md"
         path.write_text(path.read_text(encoding="utf-8") + "\nUse a ação cancel_order.\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Onboarding"):
+            package_files(self.root)
+
+    def test_rejects_dcr_endpoint_drift(self):
+        self.change(
+            "plugins/vendai/mcp.json",
+            lambda m: m["mcpServers"]["vendai"]["extensions"]["com.openai"]["auth"].update(
+                registrationUrl="https://auth.vendai.me/oauth/register",
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            package_files(self.root)
+
+    def test_rejects_extra_headers(self):
+        self.change("plugins/vendai/mcp.json", lambda m: m["mcpServers"]["vendai"].update(
+            headers={"Authorization": "fixture-private-header"},
+        ))
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            package_files(self.root)
+
+    def test_validates_observed_discovery_without_requiring_network(self):
+        metadata = {
+            "issuer": "https://mcp.vendai.me",
+            "authorization_endpoint": "https://auth.vendai.me/oauth/autorizar-candidato",
+            "token_endpoint": "https://mcp.vendai.me/oauth/token",
+            "registration_endpoint": "https://mcp.vendai.me/oauth/register",
+            "code_challenge_methods_supported": ["S256"],
+        }
+        package_files(self.root, oauth_metadata=metadata)
+        metadata["token_endpoint"] += "/other"
+        with self.assertRaisesRegex(ValueError, "discovery"):
+            package_files(self.root, oauth_metadata=metadata)
+
+    def test_rejects_modified_source_even_with_same_tools(self):
+        source = self.root / SOURCE
+        source.write_bytes(source.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "digest"):
+            package_files(self.root)
+
+    def test_rejects_edited_contract_even_with_same_name(self):
+        self.change("catalog/consulta-preview.json", lambda d: d["tools"][0]["outputSchema"].update(
+            additionalProperties=True,
+        ))
+        with self.assertRaisesRegex(ValueError, "approved producer export"):
             package_files(self.root)
 
 

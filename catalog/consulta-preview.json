@@ -2,7 +2,8 @@
   "source": {
     "repository": "Aura-Build-Ltda/vend-ai",
     "commit": "4fec3fd620313fba749d99cd9d92f833202bb284",
-    "path": "docs/mcp/public-candidate-catalog.json"
+    "path": "docs/mcp/public-candidate-catalog.json",
+    "sha256": "61b4ab2e9d88833c3c25b5167f008006d25feb12647f9ce30d941f92fba4a6ea"
   },
   "profile": "consulta",
   "status": "unpublished_preview",
