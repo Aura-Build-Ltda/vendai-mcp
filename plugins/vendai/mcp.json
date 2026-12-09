@@ -8,7 +8,10 @@
             "client": {
               "mode": "dcr"
             },
-            "type": "oauth"
+            "type": "oauth",
+            "authorizationUrl": "https://auth.vendai.me/oauth/autorizar-candidato",
+            "tokenUrl": "https://mcp.vendai.me/oauth/token",
+            "registrationUrl": "https://mcp.vendai.me/oauth/register"
           }
         }
       },

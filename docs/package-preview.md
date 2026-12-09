@@ -11,8 +11,22 @@ python3 scripts/build_preview.py --output /tmp/vendai-package
 
 O ZIP contém o manifesto portátil, a configuração MCP, o ícone referenciado, a licença e a
 skill de início feita para as duas consultas validadas na produção. O inventário usado para
-validar essas referências tem origem fixada em `catalog/consulta-preview.json`. A CI verifica
+validar essas referências tem origem fixada em `catalog/consulta-preview.json`. A verificação
+compara os contratos ao export sanitizado do Vend.AI, cuja cópia de origem fica em
+`catalog/source/` e é validada por SHA-256. A cópia de origem e o inventário não entram no ZIP.
+A CI verifica
 dois builds byte a byte e gera SHA-256; não envia ao portal e não gera release no GitHub.
+
+O manifesto declara os três endpoints HTTPS exigidos para OAuth DCR. Antes de submeter,
+compare a descoberta do servidor ao manifesto (sem registrar cliente nem autenticar):
+
+```bash
+curl -fsS https://mcp.vendai.me/.well-known/oauth-authorization-server -o /tmp/vendai-oauth.json
+python3 scripts/build_preview.py --output /tmp/vendai-package --oauth-metadata /tmp/vendai-oauth.json
+```
+
+A tela de autorização fica em Auth; token e registro ficam no host MCP. Metadados
+compatíveis não comprovam login, aprovação nem entrega do catálogo ampliado.
 
 O [export da Consulta #799](https://github.com/Aura-Build-Ltda/vend-ai/pull/799) tem cobertura
 maior e não é a lista ativa do endpoint. Só troque a política do empacotamento depois de

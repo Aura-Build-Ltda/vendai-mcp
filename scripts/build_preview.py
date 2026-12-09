@@ -8,9 +8,13 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "plugins" / "vendai"
-SOURCE = ROOT / "catalog" / "consulta-preview.json"
+SOURCE = "catalog/source/consulta-production-candidate.json"
 CANONICAL = "https://mcp.vendai.me"
+OAUTH_ENDPOINTS = {
+    "authorizationUrl": ("authorization_endpoint", "https://auth.vendai.me/oauth/autorizar-candidato"),
+    "tokenUrl": ("token_endpoint", CANONICAL + "/oauth/token"),
+    "registrationUrl": ("registration_endpoint", CANONICAL + "/oauth/register"),
+}
 SUPPORTED = {"inventory_value", "sales_summary"}
 ONBOARDING = "skills/usar-o-vendai/SKILL.md"
 FORBIDDEN = re.compile(
@@ -29,7 +33,36 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def package_files(root=ROOT):
+def require_mcp_manifest(data, metadata=None):
+    expected = {
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+        "mcpServers": {
+            "vendai": {
+                "type": "streamable-http",
+                "url": CANONICAL,
+                "extensions": {
+                    "com.openai": {
+                        "auth": {
+                            "type": "oauth",
+                            "client": {"mode": "dcr"},
+                            **{key: url for key, (_, url) in OAUTH_ENDPOINTS.items()},
+                        },
+                    },
+                },
+            },
+        },
+    }
+    require(data == expected, "Expected only the canonical Streamable HTTP + OAuth DCR connection")
+    if metadata is not None:
+        require(
+            metadata.get("issuer") == CANONICAL
+            and "S256" in metadata.get("code_challenge_methods_supported", [])
+            and all(metadata.get(field) == url for field, url in OAUTH_ENDPOINTS.values()),
+            "OAuth discovery does not match the manifest",
+        )
+
+
+def package_files(root=ROOT, *, oauth_metadata=None):
     base = root / "plugins" / "vendai"
     data = read_json(root / "catalog" / "consulta-preview.json")
     require(set(data) == {"source", "profile", "status", "tools"}, "Invalid preview catalog fields")
@@ -37,10 +70,13 @@ def package_files(root=ROOT):
     source = data["source"]
     require(
         isinstance(source.get("commit"), str) and re.fullmatch(r"[0-9a-f]{40}", source["commit"])
+        and isinstance(source.get("sha256"), str)
+        and re.fullmatch(r"[0-9a-f]{64}", source["sha256"])
         and source == {
             "repository": "Aura-Build-Ltda/vend-ai",
             "commit": source.get("commit"),
             "path": "docs/mcp/public-candidate-catalog.json",
+            "sha256": source.get("sha256"),
         },
         "Invalid schema provenance",
     )
@@ -59,6 +95,18 @@ def package_files(root=ROOT):
             "Only portable tool contracts may enter the preview",
         )
 
+    raw_source = (root / SOURCE).read_bytes()
+    require(hashlib.sha256(raw_source).hexdigest() == source["sha256"], "Pinned source digest differs")
+    original = json.loads(raw_source)
+    require(
+        set(original) == {"schemaVersion", "status", "tools"}
+        and original["schemaVersion"] == 1
+        and original["status"] == "unpublished_candidate"
+        and sorted(original["tools"], key=lambda tool: tool["name"])
+        == sorted(tools, key=lambda tool: tool["name"]),
+        "Preview contracts differ from the approved producer export",
+    )
+
     manifest = read_json(base / "plugin.json")
     require(re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]), "A semantic version is required")
     compatibility = read_json(base / ".claude-plugin" / "plugin.json")
@@ -74,16 +122,7 @@ def package_files(root=ROOT):
         "Review cases do not match the accepted tools",
     )
 
-    servers = read_json(base / "mcp.json")["mcpServers"]
-    require(set(servers) == {"vendai"}, "Unexpected host in portable manifest")
-    mcp = servers["vendai"]
-    require(
-        mcp.get("url") == CANONICAL
-        and mcp.get("type") == "streamable-http"
-        and mcp.get("extensions", {}).get("com.openai", {}).get("auth")
-        == {"client": {"mode": "dcr"}, "type": "oauth"},
-        "Expected the canonical Streamable HTTP + OAuth DCR connection",
-    )
+    require_mcp_manifest(read_json(base / "mcp.json"), oauth_metadata)
 
     skill = root / "public" / ONBOARDING
     skill_text = skill.read_text(encoding="utf-8")
@@ -110,8 +149,8 @@ def package_files(root=ROOT):
     return manifest["version"], files
 
 
-def build(root, output):
-    version, files = package_files(root)
+def build(root, output, *, oauth_metadata=None):
+    version, files = package_files(root, oauth_metadata=oauth_metadata)
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"vendai-{version}-preview.zip"
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
@@ -128,5 +167,7 @@ def build(root, output):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--oauth-metadata", type=Path, help="Optional saved public issuer discovery JSON")
     args = cli.parse_args()
-    print(build(ROOT, args.output))
+    metadata = read_json(args.oauth_metadata) if args.oauth_metadata else None
+    print(build(ROOT, args.output, oauth_metadata=metadata))

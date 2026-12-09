@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "status": "unpublished_candidate",
+  "tools": [
+    {
+      "description": "Valor agregado do estoque da filial principal, a custo e a preço de venda.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "inventory_value",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "at_cost": {
+                "maxLength": 20,
+                "pattern": "^-?[0-9]{1,16}\\.[0-9]{2}$",
+                "type": "string"
+              },
+              "at_sale": {
+                "maxLength": 20,
+                "pattern": "^-?[0-9]{1,16}\\.[0-9]{2}$",
+                "type": "string"
+              },
+              "items": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "at_cost",
+              "at_sale",
+              "items"
+            ],
+            "type": "object"
+          },
+          "summary": {
+            "const": "Valor agregado do estoque da filial principal."
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Resumo agregado de vendas concluídas para um período.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "enum": [
+              "today",
+              "yesterday",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "type": "object"
+      },
+      "name": "sales_summary",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "period": {
+                "enum": [
+                  "today",
+                  "yesterday",
+                  "week",
+                  "month"
+                ],
+                "type": "string"
+              },
+              "total": {
+                "maxLength": 20,
+                "pattern": "^-?[0-9]{1,16}\\.[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "total",
+              "period"
+            ],
+            "type": "object"
+          },
+          "summary": {
+            "const": "Resumo agregado de vendas concluídas."
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
