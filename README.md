@@ -47,3 +47,13 @@ Repita para `operacao` e `total` com os respectivos exports e sessões. O verifi
 ## Licença
 
 [MIT](LICENSE) © Aura Build Ltda. O serviço Vend.AI é um produto à parte, com termos próprios.
+
+### Pré-checagem do pacote único
+
+Antes de gerar o ZIP final, prepare fora do Git um diretório com os pares `<perfil>.export.json` e `<perfil>.tools-list.json`, para `consulta`, `operacao` e `total`. Coloque apenas as skills públicas escolhidas em outro diretório, como `nome-da-skill/SKILL.md`. Não aponte para a pasta de skills privadas.
+
+```sh
+python3 scripts/verify_release_preflight.py --evidence /caminho/ensaios --skills /caminho/skills-publicas
+```
+
+A checagem falha se faltar um perfil, se contratos ou anotações divergirem, se houver arquivos extras ao lado de uma skill ou se uma referência escrita em `snake_case` não estiver disponível nos três perfis. O inventário retornado contém nomes das skills e ferramentas referenciadas, contagens e hashes; não inclui capturas nem credenciais. A checagem é offline: não autentica o cliente, não comprova a origem e não gera ou publica a release. A prévia atual permanece com duas consultas.
