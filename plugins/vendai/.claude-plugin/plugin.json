@@ -15,9 +15,6 @@
     "varejo"
   ],
   "license": "MIT",
-  "metadata": {
-    "plg2-01": "[PENDENTE #629] D2 RESOLVIDA (Yuri, 2026-12-04): o default de server_url é https://mcp.vendai.me (sem /mcp), direto, sem passar pela rota legada como default. A origem só funciona após DNS/publicação (vend-ai #629). A rota legada https://app.vendai.me/mcp é preservada como servidor secundário (vendai-legado no mcp.json), para uso manual/local. Não é o default."
-  },
   "name": "vendai",
   "repository": "https://github.com/Aura-Build-Ltda/vendai-mcp",
   "userConfig": {
