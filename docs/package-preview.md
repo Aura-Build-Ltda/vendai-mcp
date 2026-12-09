@@ -1,0 +1,26 @@
+# Prévia do pacote portátil Vend.AI
+
+Este build gera um ZIP de **prévia, sem publicar**. Ele não amplia o catálogo do servidor, não
+representa aprovação de loja e mantém a instalação de desenvolvimento no repo separada do
+conteúdo efetivamente incluído no ZIP.
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/build_preview.py --output /tmp/vendai-package
+```
+
+O ZIP contém o manifesto portátil, a configuração MCP, o ícone referenciado, a licença e a
+skill de início feita para as duas consultas validadas na produção. O inventário usado para
+validar essas referências tem origem fixada em `catalog/consulta-preview.json`. A CI verifica
+dois builds byte a byte e gera SHA-256; não envia ao portal e não gera release no GitHub.
+
+O [export da Consulta #799](https://github.com/Aura-Build-Ltda/vend-ai/pull/799) tem cobertura
+maior e não é a lista ativa do endpoint. Só troque a política do empacotamento depois de
+verificar o catálogo real, a versão e a lista de referências por perfil, com os gates da
+[#5](https://github.com/Aura-Build-Ltda/vendai-mcp/issues/5). Mantenha um único pacote oficial.
+A matriz de clientes e o roteiro de revogação ficam na
+[#7](https://github.com/Aura-Build-Ltda/vendai-mcp/issues/7).
+
+Para [submissão](https://developers.openai.com/plugins/deploy/submission), ainda são necessários
+demo fictícia e gravação acessíveis, identidade/domínio verificados, scan do catálogo publicado
+e execução dos casos em cliente. Não guardar credenciais de revisão no repositório nem no ZIP.
