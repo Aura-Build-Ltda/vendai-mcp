@@ -34,6 +34,16 @@ não estão implícitos no sucesso de uma consulta.
 Se conectou pela URL antiga, remova essa configuração do cliente e use a origem acima.
 Para falhas de segurança, veja [SECURITY.md](SECURITY.md).
 
+## Verificar o catálogo antes de publicar
+
+Para cada perfil, compare o export revisado do Vend.AI com uma captura completa de `tools/list` da sessão OAuth de uma loja fictícia, com os escopos do catálogo de referência. Use só o corpo JSON-RPC da resposta, sem cabeçalhos, tokens ou registros de chamadas. Não faça commit da captura.
+
+```sh
+python3 scripts/verify_served_catalog.py --profile consulta --export reviewed-consulta.json --response tools-list.json
+```
+
+Repita para `operacao` e `total` com os respectivos exports e sessões. O verificador é offline: compara o conjunto exato de ferramentas, os contratos e os indicadores de leitura. Não autentica, não valida a origem da captura, não publica o pacote e não substitui o teste no cliente de destino. A prévia de duas consultas continua separada.
+
 ## Licença
 
 [MIT](LICENSE) © Aura Build Ltda. O serviço Vend.AI é um produto à parte, com termos próprios.
