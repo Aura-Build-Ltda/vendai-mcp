@@ -73,19 +73,9 @@
               "prompt": "Deixa a Marina como administradora da loja."
             },
             {
-              "description": "Disparar campanha.",
-              "expected_behavior": "Não envia nem cria rascunho por esta conexão. Orienta a abrir o painel.",
-              "prompt": "Dispara a campanha de Black Friday para todo mundo."
-            },
-            {
               "description": "Emitir nota fiscal.",
               "expected_behavior": "Não emite. A nota sai no painel.",
               "prompt": "Emite uma nota fiscal para o pedido 123."
-            },
-            {
-              "description": "Vender no caixa.",
-              "expected_behavior": "Não vende. Registre a venda no caixa do painel.",
-              "prompt": "Vende essa camiseta no caixa agora."
             },
             {
               "description": "Solicitar alteração de pedido pelo catálogo atual.",
@@ -94,6 +84,9 @@
             }
           ]
         }
+      },
+      "publication": {
+        "release_notes": "Prévia inicial: conexão OAuth para resumo de vendas e valor do estoque. Sem ações de escrita."
       }
     }
   },

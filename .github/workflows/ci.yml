@@ -84,3 +84,11 @@ jobs:
             exit 1
           fi
           echo "No homologation references in manifests"
+
+      - name: Validate and reproduce the unpublished portable preview
+        run: |
+          set -eu
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/build_preview.py --output "$RUNNER_TEMP/vendai-preview-one"
+          python3 scripts/build_preview.py --output "$RUNNER_TEMP/vendai-preview-two"
+          diff -r "$RUNNER_TEMP/vendai-preview-one" "$RUNNER_TEMP/vendai-preview-two"
