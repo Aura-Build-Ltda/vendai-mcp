@@ -14,12 +14,11 @@
         "category": "Productivity",
         "defaultPrompt": [
           "Quanto vendi hoje?",
-          "O que está acabando no estoque?",
-          "Cancela o pedido 123. Me mostra antes."
+          "Quanto vale meu estoque?"
         ],
         "developerName": "Aura Build Ltda",
         "displayName": "Vend.AI",
-        "longDescription": "Entre com o seu login Vend.AI. Pergunte quanto vendeu hoje. Veja quanto entrou de Pix. Confira o pedido que saiu para entrega. Veja o que está acabando no estoque. Crie um produto. Mude um preço. Cancele um pedido. Tudo dentro do que você já pode fazer no painel. Nada importante muda sem você ver antes e confirmar. A IA não mexe em usuários e papéis. Não dispara campanha. Não emite nota fiscal. Não vende no caixa. Isso continua no painel. O que cada ação pode fazer depende do seu acesso e do catálogo publicado. Venda mais. Atenda melhor. Decida com IA.",
+        "longDescription": "Entre com o seu login Vend.AI para consultar o resumo de vendas e o valor do estoque da sua loja na IA. A conexão inicial é somente leitura. As operações de cadastro e alteração continuam no painel. Você pode revogar a conexão nas configurações da Vend.AI.",
         "shortDescription": "Sua loja dentro da IA",
         "websiteURL": "https://vendai.me",
         "supportURL": "https://vendai.me/contato",
@@ -65,30 +64,6 @@
               "expected_behavior": "Responde com o total e a quantidade de vendas de ontem.",
               "prompt": "Quanto vendi ontem?",
               "tools_triggered": "sales_summary"
-            },
-            {
-              "description": "O que está acabando no estoque.",
-              "expected_behavior": "Responde com os itens abaixo do mínimo e o saldo de cada um.",
-              "prompt": "O que está acabando no estoque?",
-              "tools_triggered": "low_stock"
-            },
-            {
-              "description": "Cancelar pedido. Mostra antes.",
-              "expected_behavior": "Mostra o pedido com itens, total e status. Só cancela depois que você confirma. Sem confirmação, nada muda.",
-              "prompt": "Cancela o pedido 123. Me mostra antes.",
-              "tools_triggered": "cancel_order"
-            },
-            {
-              "description": "Cadastrar produto. Mostra antes.",
-              "expected_behavior": "Mostra nome e preço para você conferir. Só cadastra depois que você confirma.",
-              "prompt": "Cadastra uma Camiseta Azul por R$ 49,90.",
-              "tools_triggered": "create_product"
-            },
-            {
-              "description": "Mudar preço. Mostra antes.",
-              "expected_behavior": "Mostra o preço atual e o novo. Só muda depois que você confirma.",
-              "prompt": "Muda o preço da Camiseta Azul para R$ 59,90.",
-              "tools_triggered": "update_product_price"
             }
           ],
           "negative": [
@@ -99,7 +74,7 @@
             },
             {
               "description": "Disparar campanha.",
-              "expected_behavior": "Não dispara. Deixa o rascunho pronto e mostra o custo. Quem dispara é você, no painel.",
+              "expected_behavior": "Não envia nem cria rascunho por esta conexão. Orienta a abrir o painel.",
               "prompt": "Dispara a campanha de Black Friday para todo mundo."
             },
             {
@@ -111,6 +86,11 @@
               "description": "Vender no caixa.",
               "expected_behavior": "Não vende. Registre a venda no caixa do painel.",
               "prompt": "Vende essa camiseta no caixa agora."
+            },
+            {
+              "description": "Solicitar alteração de pedido pelo catálogo atual.",
+              "expected_behavior": "Não solicita nova aprovação nem altera o pedido. Explica que a conexão é somente leitura e orienta a abrir o painel.",
+              "prompt": "Cancele meu pedido 123."
             }
           ]
         }
