@@ -7,7 +7,7 @@ Conecte sua conta [Vend.AI](https://vendai.me) a um cliente MCP compatível. A o
 
 A origem de produção anuncia duas consultas com OAuth: `sales_summary` (resumo de vendas) e
 `inventory_value` (valor do estoque). O servidor valida as permissões da conta. O repositório
-contém 32 skills em português, mas isso não significa que todas as ferramentas mencionadas nelas
+contém 33 skills em português, mas isso não significa que todas as ferramentas mencionadas nelas
 estão disponíveis na origem atual. Se uma ferramenta não aparecer na conexão, use o painel da
 Vend.AI; não trate uma orientação da skill como operação executada.
 
