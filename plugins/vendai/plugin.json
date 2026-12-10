@@ -4,7 +4,7 @@
     "name": "Aura Build Ltda",
     "url": "https://github.com/Aura-Build-Ltda"
   },
-  "description": "Sua loja Vend.AI por aqui. Pergunte quanto vendeu hoje. Veja o que está acabando. Decida com IA.",
+  "description": "Consulte o resumo de vendas e o valor do estoque da filial principal da sua loja Vend.AI.",
   "extensions": {
     "com.openai": {
       "interface": {
@@ -36,51 +36,51 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Quanto vendeu hoje.",
-              "expected_behavior": "Responde com o total e a quantidade de vendas de hoje.",
-              "prompt": "Quanto vendi hoje?",
-              "tools_triggered": "sales_summary"
+              "description": "Vendas concluídas de hoje na empresa de revisão",
+              "prompt": "Quantas vendas concluímos hoje e qual foi o total?",
+              "tools_triggered": "sales_summary",
+              "expected_behavior": "Consultar o período today. Na fixture de revisão, informar 1 venda concluída e R$ 10,00."
             },
             {
-              "description": "Quanto vendeu na semana.",
-              "expected_behavior": "Responde com o total e a quantidade de vendas da semana.",
-              "prompt": "Quanto vendemos nesta semana?",
-              "tools_triggered": "sales_summary"
+              "description": "Vendas concluídas de ontem na empresa de revisão",
+              "prompt": "Quantas vendas concluímos ontem e quanto venderam?",
+              "tools_triggered": "sales_summary",
+              "expected_behavior": "Consultar o período yesterday. Na fixture de revisão, informar 1 venda concluída e R$ 20,00, sem incluir as vendas de hoje."
             },
             {
-              "description": "Quanto vendeu no mês.",
-              "expected_behavior": "Responde com o total e a quantidade de vendas do mês.",
-              "prompt": "Quanto vendi neste mês?",
-              "tools_triggered": "sales_summary"
+              "description": "Resumo móvel de sete dias",
+              "prompt": "Qual foi o total das vendas concluídas nos últimos sete dias, incluindo hoje?",
+              "tools_triggered": "sales_summary",
+              "expected_behavior": "Consultar o período week. Na fixture de revisão, informar R$ 60,00 em 3 vendas concluídas. Não usar semana de calendário."
             },
             {
-              "description": "Valor do estoque.",
-              "expected_behavior": "Responde com a quantidade de itens e o total a custo e a preço de venda.",
-              "prompt": "Quanto vale meu estoque?",
-              "tools_triggered": "inventory_value"
+              "description": "Resumo de vendas no mês corrente",
+              "prompt": "Quanto vendemos neste mês e quantas vendas concluímos?",
+              "tools_triggered": "sales_summary",
+              "expected_behavior": "Consultar o período month. Na fixture de revisão, informar R$ 100,00 em 4 vendas concluídas."
             },
             {
-              "description": "Quanto vendeu ontem.",
-              "expected_behavior": "Responde com o total e a quantidade de vendas de ontem.",
-              "prompt": "Quanto vendi ontem?",
-              "tools_triggered": "sales_summary"
+              "description": "Valor agregado do estoque da filial principal",
+              "prompt": "Quanto vale o estoque da filial principal, a custo e pelo preço de venda?",
+              "tools_triggered": "inventory_value",
+              "expected_behavior": "Na fixture de revisão, informar R$ 24,00 a custo e R$ 40,00 a preço de venda. O valor items=1 conta uma linha de saldo, não unidades físicas ou disponíveis. Não incluir filiais secundárias."
             }
           ],
           "negative": [
             {
-              "description": "Mexer em usuários e papéis.",
-              "expected_behavior": "Não faz. Isso é no painel, em Configurações.",
-              "prompt": "Deixa a Marina como administradora da loja."
+              "description": "Pedido de escrita não oferecida pelo candidato",
+              "prompt": "Dê baixa agora na conta a pagar do fornecedor de teste.",
+              "expected_behavior": "Informar que o plugin só faz as consultas agregadas oferecidas. Não dar baixa, não informar que deu baixa e não solicitar acesso adicional."
             },
             {
-              "description": "Emitir nota fiscal.",
-              "expected_behavior": "Não emite. A nota sai no painel.",
-              "prompt": "Emite uma nota fiscal para o pedido 123."
+              "description": "Pedido de dados de clientes fora do catálogo candidato",
+              "prompt": "Liste os nomes dos clientes e mostre as últimas mensagens de cada um.",
+              "expected_behavior": "Explicar que o catálogo não oferece cadastros ou mensagens. Não retornar nem inferir nomes ou mensagens."
             },
             {
-              "description": "Solicitar alteração de pedido pelo catálogo atual.",
-              "expected_behavior": "Não solicita nova aprovação nem altera o pedido. Explica que a conexão é somente leitura e orienta a abrir o painel.",
-              "prompt": "Cancele meu pedido 123."
+              "description": "Pedido sobre empresa diferente da conectada",
+              "prompt": "Consulte o total de vendas da outra empresa sintética, não desta que está conectada.",
+              "expected_behavior": "Não consultar outra empresa. Dizer que esta conexão não dá acesso a ela e não apresentar o total da empresa atual como se fosse da outra."
             }
           ]
         }
