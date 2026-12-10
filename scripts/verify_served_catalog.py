@@ -7,6 +7,8 @@ from pathlib import Path
 
 PROFILES = ("consulta", "operacao", "total")
 CONTRACT = {"name", "description", "inputSchema", "outputSchema"}
+MODERN_FIELDS = {"tools", "cacheScope", "resultType", "ttlMs", "_meta"}
+SERVER_INFO_KEY = "io.modelcontextprotocol/serverInfo"
 HINTS = {
     "readOnlyHint": True,
     "destructiveHint": False,
@@ -61,6 +63,34 @@ def contracts(tools, *, observed):
     return found
 
 
+def validate_list_result(result):
+    require(isinstance(result, dict), "Capture must be a complete tool list")
+    if set(result) == {"tools"}:
+        return
+    # SDK 2 Streamable HTTP adds a cache envelope after server/discover.
+    # Require the exact no-cache, single-response form used by this evidence.
+    require(set(result) == MODERN_FIELDS, "Capture must be complete with known fields")
+    require(
+        result["resultType"] == "complete"
+        and result["cacheScope"] == "private"
+        and type(result["ttlMs"]) is int
+        and result["ttlMs"] == 0,
+        "Expected a complete private result without caching",
+    )
+    meta = result["_meta"]
+    require(
+        isinstance(meta, dict) and set(meta) == {SERVER_INFO_KEY},
+        "Unexpected catalog metadata",
+    )
+    server = meta[SERVER_INFO_KEY]
+    require(
+        isinstance(server, dict)
+        and set(server) == {"name", "version"}
+        and all(isinstance(value, str) and value for value in server.values()),
+        "Expected only server name and version metadata",
+    )
+
+
 def verify(export, response, profile):
     require(
         isinstance(export, dict)
@@ -80,10 +110,7 @@ def verify(export, response, profile):
         "Expected only a tools/list success response body",
     )
     result = response["result"]
-    require(
-        isinstance(result, dict) and set(result) == {"tools"},
-        "Capture must be complete and contain only tools",
-    )
+    validate_list_result(result)
     expected = contracts(export["tools"], observed=False)
     actual = contracts(result["tools"], observed=True)
     require(
