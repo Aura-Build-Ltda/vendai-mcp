@@ -9,6 +9,18 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 scripts/build_preview.py --output /tmp/vendai-package
 ```
 
+Para ensaiar o mesmo conteúdo no formato de compatibilidade do Codex, gere uma prévia separada:
+
+```bash
+python3 scripts/build_preview.py --layout codex-compat --output /tmp/vendai-compat-check
+```
+
+Esse formato usa `.codex-plugin/plugin.json` e `.mcp.json`, sem manifestos portáteis concorrentes
+no ZIP. Preserva a identidade, a mesma skill, a origem canônica e o bloco OAuth DCR exigido
+na [validação de submissão](https://developers.openai.com/plugins/deploy/submission-errors).
+O formato portátil segue sendo o padrão do comando. São duas formas de ensaiar o mesmo plugin,
+não duas publicações. Nenhuma prévia comprova aprovação ou instalação no ChatGPT.
+
 O ZIP contém o manifesto portátil, a configuração MCP, o ícone referenciado, a licença e a
 skill de início feita para as duas consultas validadas na produção. O inventário usado para
 validar essas referências tem origem fixada em `catalog/consulta-preview.json`. A verificação

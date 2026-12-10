@@ -149,16 +149,60 @@ def package_files(root=ROOT, *, oauth_metadata=None):
     return manifest["version"], files
 
 
-def build(root, output, *, oauth_metadata=None):
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
+
+
+def codex_compat_files(files):
+    """Project the verified preview into the Codex compatibility layout."""
+    portable = json.loads(files["plugin.json"].read_bytes())
+    entry = json.loads(files["mcp.json"].read_bytes())["mcpServers"]["vendai"]
+    openai = portable["extensions"]["com.openai"]
+    # Keep the submission metadata. The portable MCP parser rejects the server's
+    # extensions field; Codex's compatibility parser accepts this placement.
+    compat_mcp = {"mcpServers": {"vendai": {**entry, "type": "http"}}}
+    compat_plugin = {
+        **{
+            key: portable[key]
+            for key in (
+                "name", "version", "description", "author", "homepage",
+                "repository", "license", "keywords",
+            )
+        },
+        "interface": openai["interface"],
+        "skills": "./skills/",
+        "mcpServers": "./.mcp.json",
+    }
+    generated = {
+        ".codex-plugin/plugin.json": json_bytes(compat_plugin),
+        ".mcp.json": json_bytes(compat_mcp),
+    }
+    for path, content in generated.items():
+        require(not FORBIDDEN.search(content.decode()), f"Disallowed content: {path}")
+    return generated
+
+
+def build(root, output, *, oauth_metadata=None, layout="portable"):
     version, files = package_files(root, oauth_metadata=oauth_metadata)
+    require(layout in {"portable", "codex-compat"}, "Unknown preview layout")
+    if layout == "codex-compat":
+        payload = codex_compat_files(files)
+        payload.update(
+            (path, source.read_bytes())
+            for path, source in files.items()
+            if path not in {"plugin.json", "mcp.json"}
+        )
+    else:
+        payload = {path: source.read_bytes() for path, source in files.items()}
+    suffix = "-codex-compat" if layout == "codex-compat" else ""
     output.mkdir(parents=True, exist_ok=True)
-    archive = output / f"vendai-{version}-preview.zip"
+    archive = output / f"vendai-{version}{suffix}-preview.zip"
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
-        for target, path in sorted(files.items()):
+        for target, content in sorted(payload.items()):
             info = ZipInfo(target, (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            z.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
+            z.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix(".sha256").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
     return archive
@@ -168,6 +212,10 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True)
     cli.add_argument("--oauth-metadata", type=Path, help="Optional saved public issuer discovery JSON")
+    cli.add_argument(
+        "--layout", choices=("portable", "codex-compat"), default="portable",
+        help="Unpublished packaging layout to verify; default is unchanged",
+    )
     args = cli.parse_args()
     metadata = read_json(args.oauth_metadata) if args.oauth_metadata else None
-    print(build(ROOT, args.output, oauth_metadata=metadata))
+    print(build(ROOT, args.output, oauth_metadata=metadata, layout=args.layout))

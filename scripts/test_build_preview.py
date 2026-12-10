@@ -38,6 +38,37 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(a.with_suffix(".sha256").read_text().split()[0],
                          hashlib.sha256(a.read_bytes()).hexdigest())
 
+    def test_codex_compat_has_one_server_and_keeps_openai_auth(self):
+        a = build(self.root, self.root / "one", layout="codex-compat")
+        b = build(self.root, self.root / "two", layout="codex-compat")
+        self.assertEqual(a.read_bytes(), b.read_bytes())
+        portable = build(self.root, self.root / "one")
+        with ZipFile(a) as compat, ZipFile(portable) as original:
+            self.assertEqual(compat.namelist(), [
+                ".codex-plugin/plugin.json", ".mcp.json", "LICENSE",
+                "assets/icon-maskable-512.png", "skills/usar-o-vendai/SKILL.md",
+            ])
+            manifest = json.loads(compat.read(".codex-plugin/plugin.json"))
+            source = json.loads(original.read("plugin.json"))
+            self.assertEqual((manifest["name"], manifest["version"]),
+                             (source["name"], source["version"]))
+            self.assertEqual(manifest["mcpServers"], "./.mcp.json")
+            self.assertEqual(manifest["skills"], "./skills/")
+            old_server = json.loads(original.read("mcp.json"))["mcpServers"]["vendai"]
+            self.assertEqual(json.loads(compat.read(".mcp.json")), {
+                "mcpServers": {"vendai": {**old_server, "type": "http"}},
+            })
+            skill = "skills/usar-o-vendai/SKILL.md"
+            self.assertEqual(compat.read(skill), original.read(skill))
+
+    def test_codex_compat_rejects_endpoint_drift_before_projection(self):
+        self.change(
+            "plugins/vendai/mcp.json",
+            lambda m: m["mcpServers"]["vendai"].update(url="https://example.test"),
+        )
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            build(self.root, self.root / "out", layout="codex-compat")
+
     def test_rejects_noncanonical_endpoint(self):
         self.change("plugins/vendai/mcp.json", lambda m: m["mcpServers"]["vendai"].update(url="https://example.test"))
         with self.assertRaisesRegex(ValueError, "canonical"):
