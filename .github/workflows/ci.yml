@@ -92,3 +92,6 @@ jobs:
           python3 scripts/build_preview.py --output "$RUNNER_TEMP/vendai-preview-one"
           python3 scripts/build_preview.py --output "$RUNNER_TEMP/vendai-preview-two"
           diff -r "$RUNNER_TEMP/vendai-preview-one" "$RUNNER_TEMP/vendai-preview-two"
+          python3 scripts/build_preview.py --layout codex-compat --output "$RUNNER_TEMP/vendai-compat-one"
+          python3 scripts/build_preview.py --layout codex-compat --output "$RUNNER_TEMP/vendai-compat-two"
+          diff -r "$RUNNER_TEMP/vendai-compat-one" "$RUNNER_TEMP/vendai-compat-two"
