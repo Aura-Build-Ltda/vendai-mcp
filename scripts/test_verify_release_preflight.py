@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from verify_release_preflight import preflight
-from verify_served_catalog import HINTS, PROFILES
+from verify_served_catalog import HINTS, PROFILES, SERVER_INFO_KEY
 
 
 def tool(name):
@@ -57,6 +57,20 @@ class ReleasePreflightTests(unittest.TestCase):
         self.assertEqual(result["profiles"]["consulta"]["tools"], 1)
         self.assertEqual(result["skills"][0]["tools"], ["stock_status"])
         self.assertNotIn("annotations", json.dumps(result))
+
+    def test_preflight_accepts_mixed_protocols_without_exporting_metadata(self):
+        path = self.evidence / "total.tools-list.json"
+        response = json.loads(path.read_text())
+        response["result"].update(
+            cacheScope="private",
+            resultType="complete",
+            ttlMs=0,
+            _meta={SERVER_INFO_KEY: {"name": "local fixture", "version": "1.0"}},
+        )
+        path.write_text(json.dumps(response), encoding="utf-8")
+        result = preflight(self.evidence, self.skills)
+        self.assertEqual(result["profiles"]["total"]["tools"], 1)
+        self.assertNotIn("local fixture", json.dumps(result))
 
     def test_missing_profile_stops_gate(self):
         (self.evidence / "operacao.tools-list.json").unlink()

@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from verify_served_catalog import HINTS, verify
+from verify_served_catalog import HINTS, SERVER_INFO_KEY, verify
 
 
 class ServedCatalogTest(unittest.TestCase):
@@ -89,4 +89,41 @@ class ServedCatalogTest(unittest.TestCase):
     def test_missing_output_schema_cannot_pass(self):
         del self.response["result"]["tools"][0]["outputSchema"]
         with self.assertRaisesRegex(ValueError, "tool fields"):
+            verify(self.export, self.response, "consulta")
+
+    def modern_result(self):
+        self.response["result"].update(
+            cacheScope="private",
+            resultType="complete",
+            ttlMs=0,
+            _meta={SERVER_INFO_KEY: {"name": "Vend.AI fixture", "version": "1.0"}},
+        )
+        return self.response["result"]
+
+    def test_accepts_exact_modern_complete_result(self):
+        self.modern_result()
+        self.assertEqual(verify(self.export, self.response, "consulta"), 2)
+
+    def test_modern_listing_still_rejects_partial_or_cached_results(self):
+        baseline = copy.deepcopy(self.modern_result())
+        for update in (
+            {"nextCursor": "another-page"},
+            {"resultType": "delta"},
+            {"cacheScope": "public"},
+            {"ttlMs": 1},
+            {"ttlMs": False},
+        ):
+            with self.subTest(update=update):
+                self.response["result"] = {**baseline, **update}
+                with self.assertRaisesRegex(ValueError, "complete"):
+                    verify(self.export, self.response, "consulta")
+
+    def test_modern_listing_still_rejects_unknown_metadata_and_drift(self):
+        result = self.modern_result()
+        result["_meta"]["unknown"] = {}
+        with self.assertRaisesRegex(ValueError, "metadata"):
+            verify(self.export, self.response, "consulta")
+        del result["_meta"]["unknown"]
+        result["tools"][0]["description"] = "Drift"
+        with self.assertRaisesRegex(ValueError, "contract differs"):
             verify(self.export, self.response, "consulta")
