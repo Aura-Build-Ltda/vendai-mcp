@@ -47,7 +47,7 @@ def preflight(evidence, skills_dir):
     offered = {}
     for profile in PROFILES:
         raw, export = read_evidence(evidence, f"{profile}.export.json")
-        _, capture = read_evidence(evidence, f"{profile}.tools-list.json")
+        capture_raw, capture = read_evidence(evidence, f"{profile}.tools-list.json")
         try:
             count = verify(export, capture, profile)
         except ValueError as exc:
@@ -56,7 +56,11 @@ def preflight(evidence, skills_dir):
             not FORBIDDEN.search(raw.decode("utf-8")),
             f"{profile}: disallowed export content",
         )
-        inventory[profile] = {"exportSha256": digest(raw), "tools": count}
+        inventory[profile] = {
+            "exportSha256": digest(raw),
+            "captureSha256": digest(capture_raw),
+            "tools": count,
+        }
         offered[profile] = {tool["name"] for tool in export["tools"]}
 
     skills = []

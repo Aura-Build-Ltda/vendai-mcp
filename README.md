@@ -57,3 +57,25 @@ python3 scripts/verify_release_preflight.py --evidence /caminho/ensaios --skills
 ```
 
 A checagem falha se faltar um perfil, se contratos ou anotações divergirem, se houver arquivos extras ao lado de uma skill ou se uma referência escrita em `snake_case` não estiver disponível nos três perfis. O inventário retornado contém nomes das skills e ferramentas referenciadas, contagens e hashes; não inclui capturas nem credenciais. A checagem é offline: não autentica o cliente, não comprova a origem e não gera ou publica a release. A prévia atual permanece com duas consultas.
+
+### Montar um candidato de revisão local
+
+Após obter os três pares revisados, monte o ZIP **não publicado** com as skills
+versionadas em `public/skills`. Não aponte para o diretório de skills do plugin,
+nem copie matrizes internas, capturas ou credenciais para o repositório.
+
+```sh
+python3 scripts/build_review_candidate.py --evidence /caminho/ensaios --output /caminho/saida
+```
+
+O gate é executado pelo empacotador antes de escrever qualquer saída. Uma divergência
+de ferramenta, contrato ou anotação em qualquer perfil, uma referência indisponível ou
+um arquivo inesperado na pasta de skills interrompem o build. Skills com links exigem
+revisão separada e não são aceitas neste empacotador. O ZIP preserva os manifestos
+portáteis e a origem HTTPS canônica da prévia. Inventário com hashes, README de revisão
+e checksum ficam **fora** do ZIP; o ZIP não inclui export, captura ou matriz.
+
+Este comando verifica consistência, não autenticidade da evidência. Registre a revisão
+do servidor, os clientes, a instalação e o consentimento na matriz de validação antes
+de considerar uma release. O comando não publica, não submete e não muda versões ou
+manifestos Claude/Codex. Testes locais usam contratos fictícios e não provam catálogo ativo.
