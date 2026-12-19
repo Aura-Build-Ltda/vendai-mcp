@@ -68,6 +68,8 @@ nem copie matrizes internas, capturas ou credenciais para o repositório.
 python3 scripts/build_review_candidate.py --evidence /caminho/ensaios --output /caminho/saida
 ```
 
+Use um diretório de saída novo para cada execução. O pacote só aparece nele depois de
+ser montado por completo; o empacotador não sobrescreve resultados anteriores.
 O gate é executado pelo empacotador antes de escrever qualquer saída. Uma divergência
 de ferramenta, contrato ou anotação em qualquer perfil, uma referência indisponível ou
 um arquivo inesperado na pasta de skills interrompem o build. Skills com links exigem

@@ -2,6 +2,8 @@
 
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,8 +69,17 @@ class ReviewCandidateBuildTests(unittest.TestCase):
             )
 
     def test_repeats_byte_for_byte_and_keeps_evidence_out_of_zip(self):
-        archive = build(self.root, self.evidence, self.output)
-        build(self.root, self.evidence, self.second)
+        command = [sys.executable, str(ROOT / "scripts/build_review_candidate.py"),
+                   "--evidence", str(self.evidence), "--output"]
+        first = subprocess.run(
+            [*command, str(self.output)], cwd=ROOT, check=True, capture_output=True, text=True
+        )
+        subprocess.run(
+            [*command, str(self.second)], cwd=ROOT, check=True, capture_output=True, text=True
+        )
+        archive = Path(first.stdout.strip())
+        self.assertEqual(archive.parent, self.output)
+        self.assertTrue(archive.is_file())
         for path in self.output.iterdir():
             self.assertEqual(path.read_bytes(), (self.second / path.name).read_bytes())
         metadata = json.loads(archive.with_suffix(".json").read_bytes())
@@ -92,6 +103,14 @@ class ReviewCandidateBuildTests(unittest.TestCase):
                 release.read("mcp.json"), (self.root / "plugins/vendai/mcp.json").read_bytes()
             )
         self.assertIn("candidato local não publicado", (self.output / f"{archive.stem}-README.md").read_text())
+
+    def test_rejects_reused_output_without_overwriting_existing_build(self):
+        archive = build(self.root, self.evidence, self.output)
+        previous = {p.name: p.read_bytes() for p in self.output.iterdir()}
+        with self.assertRaisesRegex(ValueError, "Use a new output directory"):
+            build(self.root, self.evidence, self.output)
+        self.assertEqual({p.name: p.read_bytes() for p in self.output.iterdir()}, previous)
+        self.assertTrue(archive.is_file())
 
     def test_no_output_when_any_profile_is_missing(self):
         (self.evidence / "total.tools-list.json").unlink()

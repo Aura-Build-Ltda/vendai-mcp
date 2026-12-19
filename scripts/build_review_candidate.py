@@ -10,6 +10,7 @@ from verify_release_preflight import digest, preflight
 
 
 def build(root, evidence, output):
+    require(not output.exists() and not output.is_symlink(), "Use a new output directory")
     # Keep the current, separately verified manifests, icons and license untouched.
     # The reviewed-candidate path does not widen what the manifest claims.
     version, static_files = package_files(root)
@@ -35,10 +36,11 @@ def build(root, evidence, output):
         )
         payload[relative] = content
 
-    output.mkdir(parents=True, exist_ok=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
     prefix = f"vendai-{version}-unpublished-candidate"
-    with TemporaryDirectory(dir=output) as tmp:
-        tmp = Path(tmp)
+    with TemporaryDirectory(dir=output.parent) as stage:
+        tmp = Path(stage) / "candidate"
+        tmp.mkdir()
         archive = tmp / f"{prefix}.zip"
         write_archive(archive, payload)
         sha256 = digest(archive.read_bytes())
@@ -72,8 +74,8 @@ def build(root, evidence, output):
         (tmp / f"{prefix}-README.md").write_text(
             "\n".join(lines) + "\n", encoding="utf-8"
         )
-        for path in tmp.iterdir():
-            path.replace(output / path.name)
+        require(not output.exists() and not output.is_symlink(), "Use a new output directory")
+        tmp.rename(output)
     return output / f"{prefix}.zip"
 
 
