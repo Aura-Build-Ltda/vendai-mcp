@@ -182,6 +182,14 @@ def codex_compat_files(files):
     return generated
 
 
+def write_archive(archive, payload):
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
+        for target, content in sorted(payload.items()):
+            info = ZipInfo(target, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            z.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
+
 def build(root, output, *, oauth_metadata=None, layout="portable"):
     version, files = package_files(root, oauth_metadata=oauth_metadata)
     require(layout in {"portable", "codex-compat"}, "Unknown preview layout")
@@ -197,12 +205,7 @@ def build(root, output, *, oauth_metadata=None, layout="portable"):
     suffix = "-codex-compat" if layout == "codex-compat" else ""
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"vendai-{version}{suffix}-preview.zip"
-    with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
-        for target, content in sorted(payload.items()):
-            info = ZipInfo(target, (1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            z.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
+    write_archive(archive, payload)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix(".sha256").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
     return archive
